@@ -1,0 +1,23 @@
+{
+  "author": "Lucas Matías Guanin Chusin / Lucmatek",
+  "description": "API REST de inventario con kardex y costo promedio ponderado. Node.js puro, cero dependencias.",
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "inventario",
+    "kardex",
+    "api-rest",
+    "nodejs",
+    "costo-promedio"
+  ],
+  "license": "MIT",
+  "main": "src/index.js",
+  "name": "inventario-kardex-api",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/kardex.test.js"
+  },
+  "type": "commonjs",
+  "version": "1.0.0"
+}
