@@ -1,10 +1,6 @@
 'use strict';
 
-/**
- * Servidor HTTP con node:http puro: cero dependencias.
- * Enrutamiento manual por metodo + patron de URL, cuerpo JSON
- * parseado con limite de tamano y errores siempre en JSON.
- */
+
 
 const http = require('node:http');
 const { AlmacenJson } = require('./store');
@@ -79,7 +75,6 @@ function crearServidor(almacen) {
       const partes = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
       const metodo = req.method;
 
-      // GET /  y  GET /salud
       if (partes.length === 0 || (partes.length === 1 && partes[0] === 'salud')) {
         if (metodo !== 'GET') return enviarError(res, 405, 'METODO_NO_PERMITIDO', 'Usa GET en esta ruta.');
         return enviarJson(res, 200, {
@@ -89,7 +84,6 @@ function crearServidor(almacen) {
         });
       }
 
-      // /reportes/...
       if (partes[0] === 'reportes' && partes.length === 2 && metodo === 'GET') {
         if (partes[1] === 'stock-bajo') {
           const bajos = stockBajo(store.listarProductos());
@@ -102,12 +96,10 @@ function crearServidor(almacen) {
         return enviarError(res, 404, 'NO_ENCONTRADO', 'Reporte no existe.');
       }
 
-      // /productos...
       if (partes[0] !== 'productos') {
         return enviarError(res, 404, 'NO_ENCONTRADO', 'Ruta no existe.');
       }
 
-      // GET /productos  |  POST /productos
       if (partes.length === 1) {
         if (metodo === 'GET') {
           return enviarJson(res, 200, { total: store.listarProductos().length, productos: store.listarProductos() });
@@ -140,7 +132,6 @@ function crearServidor(almacen) {
       const sku = partes[1].toUpperCase();
       const producto = store.buscarProducto(sku);
 
-      // /productos/:sku
       if (partes.length === 2) {
         if (!producto) return enviarError(res, 404, 'NO_ENCONTRADO', `No existe el producto ${sku}.`);
         if (metodo === 'GET') return enviarJson(res, 200, producto);
@@ -164,7 +155,6 @@ function crearServidor(almacen) {
         return enviarError(res, 405, 'METODO_NO_PERMITIDO', `Metodo ${metodo} no permitido aqui.`);
       }
 
-      // /productos/:sku/movimientos  |  /productos/:sku/kardex
       if (partes.length === 3 && (partes[2] === 'movimientos' || partes[2] === 'kardex')) {
         if (!producto) return enviarError(res, 404, 'NO_ENCONTRADO', `No existe el producto ${sku}.`);
         if (partes[2] === 'kardex') {

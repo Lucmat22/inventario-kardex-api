@@ -1,10 +1,6 @@
 'use strict';
 
-/**
- * Datos semilla ficticios: productos de tecnologia genericos.
- * Cada producto nace con una entrada inicial, para que su kardex
- * tenga al menos un movimiento y el saldo cuadre desde el inicio.
- */
+
 
 const PRODUCTOS_SEMILLA = [
   { sku: 'TEC-001', nombre: 'Mouse inalambrico ergonomico', costo: 8.5, precio: 15, stockMinimo: 10, stockInicial: 40 },

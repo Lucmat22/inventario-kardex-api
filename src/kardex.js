@@ -1,17 +1,6 @@
 'use strict';
 
-/**
- * Logica pura de kardex. Sin I/O: recibe un producto y un movimiento,
- * valida y devuelve { producto, movimiento } con el saldo resultante.
- * Asi se puede probar con node:test sin levantar el servidor.
- *
- * Reglas:
- * - entrada: suma stock y recalcula el costo promedio ponderado:
- *     nuevoPromedio = (stock * promedio + cantidad * costoUnitario) / (stock + cantidad)
- * - salida: resta stock, NO cambia el costo promedio, nunca deja stock negativo.
- * - ajuste: cantidad con signo (+/-), NO cambia el costo promedio,
- *           nunca deja stock negativo. Sirve para corregir conteos fisicos.
- */
+
 
 class ErrorKardex extends Error {
   constructor(codigoHttp, codigo, mensaje) {
@@ -80,7 +69,6 @@ function aplicarMovimiento(producto, datos) {
     costoUnitario = promedioAnterior;
     stockNuevo = stockAnterior - cantidad;
   } else {
-    // ajuste
     stockNuevo = stockAnterior + cantidad;
     if (stockNuevo < 0) {
       throw new ErrorKardex(

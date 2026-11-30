@@ -1,16 +1,6 @@
 'use strict';
 
-/**
- * Capa de datos separada del resto de la API.
- *
- * Hoy persiste en un archivo JSON con escritura segura:
- * escribe primero en un archivo temporal y luego lo renombra
- * (rename es atomico en el mismo volumen), asi un corte de luz
- * a mitad de escritura nunca deja el archivo principal corrupto.
- *
- * Para pasar a SQLite/Postgres basta reimplementar esta misma
- * interfaz (cargar / guardar) sin tocar kardex.js ni app.js.
- */
+
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -41,7 +31,6 @@ class AlmacenJson {
     fs.renameSync(temporal, this.ruta);
   }
 
-  // --- Productos ---
   listarProductos() {
     return this.cargar().productos;
   }
@@ -75,7 +64,6 @@ class AlmacenJson {
     return true;
   }
 
-  // --- Movimientos ---
   agregarMovimiento(sku, movimientoSinId) {
     const datos = this.cargar();
     const movimiento = {
@@ -93,7 +81,7 @@ class AlmacenJson {
     return this.cargar().movimientos.filter((m) => m.sku === sku);
   }
 
-  /** Actualiza el producto y registra su movimiento con una sola escritura. */
+
   registrarMovimiento(productoActualizado, movimientoSinId) {
     const datos = this.cargar();
     const i = datos.productos.findIndex((p) => p.sku === productoActualizado.sku);

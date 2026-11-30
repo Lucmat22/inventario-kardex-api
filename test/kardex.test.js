@@ -1,9 +1,6 @@
 'use strict';
 
-/**
- * Pruebas de la logica de kardex con vectores numericos documentados.
- * Correr con: npm test   (usa node:test, sin dependencias)
- */
+
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -21,8 +18,6 @@ function productoBase(extra = {}) {
   };
 }
 
-// Vector 1: stock 10 @ promedio 100 + entrada 10 @ 200
-// -> promedio = (10*100 + 10*200) / 20 = 3000 / 20 = 150 ; stock 20
 test('entrada recalcula el costo promedio ponderado', () => {
   const { producto, movimiento } = aplicarMovimiento(productoBase(), {
     tipo: 'entrada', cantidad: 10, costoUnitario: 200,
@@ -33,7 +28,6 @@ test('entrada recalcula el costo promedio ponderado', () => {
   assert.equal(movimiento.costoPromedioResultante, 150);
 });
 
-// Vector 2: stock 0 @ promedio 0 + entrada 5 @ 40 -> promedio 40 ; stock 5
 test('entrada sobre stock cero adopta el costo de la entrada', () => {
   const { producto } = aplicarMovimiento(productoBase({ stock: 0, costoPromedio: 0 }), {
     tipo: 'entrada', cantidad: 5, costoUnitario: 40,
@@ -42,8 +36,6 @@ test('entrada sobre stock cero adopta el costo de la entrada', () => {
   assert.equal(producto.costoPromedio, 40);
 });
 
-// Vector 3: stock 5 @ 10 (=50) + entrada 5 @ 20 (=100)
-// -> promedio = 150 / 10 = 15 ; luego salida 3 -> stock 7, promedio sigue 15
 test('secuencia entrada y salida mantiene el promedio en la salida', () => {
   let r = aplicarMovimiento(productoBase({ stock: 5, costoPromedio: 10 }), {
     tipo: 'entrada', cantidad: 5, costoUnitario: 20,
@@ -55,7 +47,6 @@ test('secuencia entrada y salida mantiene el promedio en la salida', () => {
   assert.equal(r.movimiento.saldoResultante, 7);
 });
 
-// Vector 4: stock 4, salida 5 -> error 409 STOCK_INSUFICIENTE, producto intacto
 test('salida mayor que el stock se rechaza y no muta el producto', () => {
   const original = productoBase({ stock: 4 });
   assert.throws(
@@ -65,13 +56,11 @@ test('salida mayor que el stock se rechaza y no muta el producto', () => {
   assert.equal(original.stock, 4);
 });
 
-// Vector 5: stock 6, salida 6 -> stock 0 exacto, permitido
 test('salida igual al stock deja el saldo en cero', () => {
   const { producto } = aplicarMovimiento(productoBase({ stock: 6 }), { tipo: 'salida', cantidad: 6 });
   assert.equal(producto.stock, 0);
 });
 
-// Vector 6: stock 10 @ 50, ajuste +3 (sobrante de conteo) -> stock 13, promedio 50
 test('ajuste positivo suma stock sin tocar el costo promedio', () => {
   const { producto } = aplicarMovimiento(productoBase({ stock: 10, costoPromedio: 50 }), {
     tipo: 'ajuste', cantidad: 3, motivo: 'Conteo fisico',
@@ -80,7 +69,6 @@ test('ajuste positivo suma stock sin tocar el costo promedio', () => {
   assert.equal(producto.costoPromedio, 50);
 });
 
-// Vector 7: stock 10, ajuste -12 -> error 409; ajuste -10 -> stock 0
 test('ajuste negativo no puede dejar el stock bajo cero', () => {
   const base = productoBase({ stock: 10 });
   assert.throws(
@@ -91,7 +79,6 @@ test('ajuste negativo no puede dejar el stock bajo cero', () => {
   assert.equal(producto.stock, 0);
 });
 
-// Vector 8: cantidades invalidas -> error 400
 test('cantidad cero, negativa en entrada y tipo desconocido se rechazan con 400', () => {
   const base = productoBase();
   for (const datos of [
@@ -104,8 +91,6 @@ test('cantidad cero, negativa en entrada y tipo desconocido se rechazan con 400'
   }
 });
 
-// Vector 9: valorizacion = suma(stock * costoPromedio)
-// 7 @ 15 = 105 ; 2 @ 100 = 200 ; total = 305
 test('valorizacion multiplica stock por costo promedio y suma el total', () => {
   const { detalle, total } = valorizacion([
     productoBase({ sku: 'A', stock: 7, costoPromedio: 15 }),
@@ -116,7 +101,6 @@ test('valorizacion multiplica stock por costo promedio y suma el total', () => {
   assert.equal(total, 305);
 });
 
-// Vector 10: stock bajo = stock <= stockMinimo (el limite tambien cuenta)
 test('reporte de stock bajo incluye productos en o bajo el minimo', () => {
   const bajos = stockBajo([
     productoBase({ sku: 'A', stock: 3, stockMinimo: 5 }),
@@ -126,7 +110,6 @@ test('reporte de stock bajo incluye productos en o bajo el minimo', () => {
   assert.deepEqual(bajos.map((p) => p.sku), ['A', 'B']);
 });
 
-// Vector 11: kardex encadenado conserva los saldos resultantes 10 -> 20 -> 14 -> 15
 test('una cadena de movimientos conserva la secuencia de saldos', () => {
   let p = productoBase({ stock: 10, costoPromedio: 100 });
   const saldos = [];
